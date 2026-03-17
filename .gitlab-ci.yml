@@ -1,0 +1,49 @@
+stages:
+  - test
+  - lint
+  - build
+
+variables:
+  GO_VERSION: "1.25.3"
+  CGO_ENABLED: "0"
+  COPATH: "$CI_PROJECT_DIR/.go"
+  GOCACHE: "$CI_PROJECT_DIR/.gocache"
+  GOMODCACHE: "$CI_PROJECT_DIR/.gomodcache"
+  GOPROXY: "https://proxy.golang.org, direct"
+
+default:
+  image: golang:${GO_VERSION}
+  cache:
+    key:
+      files:
+        - go.sum
+    paths:
+      - .go/
+      - .gocache/
+  before_script:
+    - go version
+    - go mod download
+    - go mod verify
+test:
+  stage: test
+  script:
+    - go test ./...
+lint:
+  stage: lint
+  image: golangci/golangci-lint:v2.5.0
+  before_script:
+    - go version
+    - go mod download
+  script:
+    - golangci-lint run ./...
+
+build:
+  stage: build
+  script:
+    - mkdir -p bin
+    - go build -o bin/orderservice ./services/orders/cmd
+  artifacts:
+    paths:
+      - bin/orderservice
+    expire_in: 1 week
+    

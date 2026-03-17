@@ -1,0 +1,8 @@
+-- +goose Up
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGSERIAL PRIMARY KEY,
+    item VARCHAR(50) UNIQUE NOT NULL,
+    quantity INT NOT NULL DEFAULT 0
+);
+-- +goose Down
+DROP TABLE IF EXISTS order;
